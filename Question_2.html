@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User Directory | Fetch API</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--ink:#14213d;--muted:#5b6578;--line:#dde3ee;--bg:#f4f6fb;--card:#fff;--brand:#2f4bd8;--brand-d:#2339b0;--tint:#eaeffe;--ok:#0e7a4f;--ok-bg:#e3f6ec;--bad:#c2312d;--bad-bg:#fdeceb;--r:14px;--head:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;--body:"Source Sans 3","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--body);font-size:17px;line-height:1.55;background:var(--bg);color:var(--ink);min-height:100vh}
+h1,h2,h3{font-family:var(--head);line-height:1.15;letter-spacing:-.02em}
+.topbar{background:var(--ink);color:#fff;padding:12px 24px;font-size:15px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar a{color:#cfd8ff;text-decoration:none}.topbar a:hover{color:#fff;text-decoration:underline}
+.hero{max-width:880px;margin:0 auto;padding:48px 24px 8px}
+.hero h1{font-size:clamp(2rem,5vw,3rem);margin-bottom:10px}
+.hero p{color:var(--muted);max-width:60ch}
+.wrap{max-width:880px;margin:0 auto;padding:28px 24px 64px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:0 1px 2px rgba(20,33,61,.04),0 12px 32px -18px rgba(20,33,61,.25)}
+label,.label{display:block;font-weight:600;font-size:15px;margin:18px 0 6px}
+input,select{width:100%;padding:12px 14px;font:inherit;color:inherit;background:#fbfcff;border:1.5px solid var(--line);border-radius:10px}
+input:hover,select:hover{border-color:#b9c4dd}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,.pill input:focus-visible+span{outline:3px solid #9fb0ff;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 22px;font:600 16px var(--body);color:#fff;background:var(--brand);border:0;border-radius:10px;cursor:pointer;transition:background .15s}
+.btn:hover{background:var(--brand-d)}.btn.block{width:100%;margin-top:24px}
+.btn.ghost{background:var(--tint);color:var(--brand-d)}.btn.ghost:hover{background:#d9e2fd}
+.btn:disabled{opacity:.6;cursor:wait}
+.msg{padding:14px 16px;border-radius:10px;font-weight:600;margin-top:18px}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin-top:4px}
+input.invalid,select.invalid{border-color:var(--bad)}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill input{position:absolute;opacity:0;width:1px;height:1px}
+.pill{margin:0;font-weight:500;position:relative}
+.pill span{display:block;padding:9px 16px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;background:#fbfcff}
+.pill input:checked+span{background:var(--brand);border-color:var(--brand);color:#fff}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:600;background:var(--tint);color:var(--brand-d)}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}.badge.bad{background:var(--bad-bg);color:var(--bad)}
+.avatar{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--brand-d);font:700 18px var(--head);flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+@media(max-width:600px){body{font-size:16px}.card{padding:20px}.hero{padding-top:32px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style>
+.bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}.bar input{flex:1;min-width:200px}
+.user{display:flex;flex-direction:column;gap:10px;padding:22px}
+.head{display:flex;gap:12px;align-items:center}.user h2{font-size:1.1rem}.user .sub{color:var(--muted);font-size:14px}
+.user p{font-size:15px;overflow-wrap:anywhere}.user b{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.skel{height:170px;background:linear-gradient(90deg,#e8edf6 25%,#f4f6fb 50%,#e8edf6 75%);background-size:200% 100%;border-radius:var(--r);animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{color:var(--muted);text-align:center;padding:32px 0}
+</style></head><body>
+<div class="topbar"><span>Assignment 3 · Question 2</span><a href="../index.html">All assignments</a></div>
+<header class="hero"><h1>User directory</h1><p>Load a list of users from a public API and search through them by name.</p></header>
+<main class="wrap">
+<div class="bar"><button class="btn" id="load">Fetch users</button><input id="search" type="search" placeholder="Search by name" aria-label="Search users by name" disabled></div>
+<div id="status" role="status" aria-live="polite"></div>
+<div class="grid" id="users"></div>
+</main>
+<script>
+const API="https://jsonplaceholder.typicode.com/users";
+const $=id=>document.getElementById(id),grid=$("users"),status=$("status"),btn=$("load"),search=$("search");
+let all=[];
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function field(label,value){const p=el("p");p.append(el("b","",label),value);return p}
+function render(list){
+ grid.replaceChildren();
+ if(!list.length){grid.append(el("p","empty","No users match that name."));return}
+ list.forEach(u=>{
+  const c=el("article","card user"),h=el("div","head");
+  const t=el("div");t.append(el("h2","",u.name),el("span","sub","@"+u.username));
+  h.append(el("div","avatar",u.name.split(" ").filter(w=>/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0]).join("")),t);
+  c.append(h,field("Email",u.email),field("Phone",u.phone),field("Company",u.company.name),el("span","badge",u.address.city));
+  grid.append(c)})
+}
+async function getUsers(){
+ btn.disabled=true;btn.textContent="Loading…";status.className="";status.textContent="";
+ grid.replaceChildren(...Array.from({length:6},()=>el("div","skel")));
+ try{
+  const res=await fetch(API);
+  if(!res.ok)throw new Error("Server responded with "+res.status);
+  all=await res.json();search.disabled=false;search.value="";render(all);
+  status.className="msg ok";status.textContent="Loaded "+all.length+" users.";
+ }catch(err){
+  console.error(err);grid.replaceChildren();
+  status.className="msg bad";status.textContent="Couldn't load users. Check your internet connection and click Fetch users to try again.";
+ }finally{btn.disabled=false;btn.textContent="Fetch again"}
+}
+btn.onclick=getUsers;
+search.oninput=()=>render(all.filter(u=>u.name.toLowerCase().includes(search.value.trim().toLowerCase())));
+</script></body></html>
